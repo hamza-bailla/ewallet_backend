@@ -1,20 +1,21 @@
-import { Controller, Post, Query } from '@nestjs/common';
+import { Controller, Post, Body, Query } from '@nestjs/common';
 import { AuthService } from './auth.service';
 
 @Controller('ewallet_backend')
 export class AuthController {
-  // NestJS "injecte" le service ici pour qu'on puisse l'utiliser
   constructor(private readonly authService: AuthService) {}
 
   @Post('login-url')
   loginPostUrl(
-    @Query('email') email: string,
-    @Query('motpass') motpass: string
+    @Body('email') email: string,
+    @Body('password') motpass: string // Attention: utilise 'password' si c'est ce que tu as mis dans Postman
   ): any {
-    // 1. On demande au cuisinier (Service) de vérifier les infos
+    console.log(`Tentative de connexion : Email=${email}, Pass=${motpass}`);
+    // 1. On stocke d'abord le résultat dans une variable
     const foundUser = this.authService.validerUtilisateur(email, motpass);
+    console.log("Utilisateur trouvé ?", foundUser);
 
-    // 2. Le serveur (Controller) prépare l'assiette (la réponse HTTP)
+    // 2. On fait le test APRES avoir récupéré l'utilisateur
     if (foundUser) {
       return {
         success: true,
@@ -28,4 +29,32 @@ export class AuthController {
       };
     }
   }
+  @Post('sign-up')
+  SignUp(@Body() data:any){
+    const x = this.authService.AjouterNewUser(data)
+    if(x){
+      return{
+        success: true, 
+        massage:"L'utiliasateur cree avec succes :)",
+
+      };
+    }else{
+      return{
+        success: false,
+        message: "L'utilisateur Existe deja !!"
+      };
+    }
+
+  }
+
+
+
+
+
+
+
+
 }
+
+
+
